@@ -92,6 +92,16 @@ export default function AboutPage() {
                   continue to grow our reach throughout South Africa, with plans to take our work
                   worldwide.
                 </p>
+                <div className="mt-8 pt-6 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <p className="text-xs font-600 tracking-widest uppercase text-gold mb-1">Head Photographer</p>
+                  <p className="text-base font-700 text-foreground">Sechaba Mothopi</p>
+                </div>
+                <div>
+                  <p className="text-xs font-600 tracking-widest uppercase text-gold mb-1">Studio Manager</p>
+                  <p className="text-base font-700 text-foreground">Neo Tsehloo</p>
+                </div>
+              </div>
               </div>
             </div>
           </div>

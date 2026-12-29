@@ -41,11 +41,23 @@ export default function ContactSection() {
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
-    // BACKEND INTEGRATION: POST to /api/booking-requests
-    await new Promise((r) => setTimeout(r, 1500));
-    setLoading(false);
-    reset();
-    toast.success('Booking request sent! We\'ll be in touch within 24 hours.');
+    try {
+      const res = await fetch('/api/booking-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || 'Something went wrong. Please try again.');
+      }
+      reset();
+      toast.success("Booking request sent! We'll be in touch within 24 hours.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -69,7 +81,7 @@ export default function ContactSection() {
               {[
                 { icon: Phone, label: 'Call or WhatsApp', value: '+27 84 842 0189', href: 'tel:+27848420189' },
                 { icon: MessageCircle, label: 'WhatsApp', value: 'Chat with us directly', href: 'https://wa.me/27848420189' },
-                { icon: Mail, label: 'Email', value: 'lens.exp18@gmail.com', href: 'mailto:lens.exp18@gmail.com' },
+                { icon: Mail, label: 'Email', value: 'info@lensexperiencemedia.co.za ', href: 'mailto:info@lensexperiencemedia.co.za' },
                 { icon: MapPin, label: 'Based in', value: 'Klerksdorp SP, North West — Available Nationwide', href: '#' },
               ].map(({ icon: Icon, label, value, href }) => (
                 <a

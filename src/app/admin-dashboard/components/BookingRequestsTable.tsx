@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { CheckCircle, Circle, Eye, Trash2, Mail, Phone, Calendar, ChevronUp, ChevronDown } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle, Circle, Eye, Trash2, Mail, Phone, Calendar, ChevronUp, ChevronDown, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 type BookingRequest = {
@@ -16,20 +16,6 @@ type BookingRequest = {
   receivedAt: string;
 };
 
-// BACKEND INTEGRATION: Replace with API fetch from /api/booking-requests
-const initialBookings: BookingRequest[] = [
-  { id: 'booking-001', clientName: 'Naledi Mokoena', email: 'naledi.mokoena@gmail.com', phone: '+27 82 345 6789', eventType: 'Wedding Photography', preferredDate: '2026-11-15', message: 'We are planning a garden wedding for 120 guests in Pretoria. Would love to discuss packages.', status: 'unread', receivedAt: '2026-07-09' },
-  { id: 'booking-002', clientName: 'Sipho Dlamini', email: 'sipho.dlamini@outlook.com', phone: '+27 73 456 7890', eventType: 'Graduation Photography', preferredDate: '2026-09-03', message: 'My daughter graduates from WITS in September. Need a family and portrait session on the day.', status: 'unread', receivedAt: '2026-07-09' },
-  { id: 'booking-003', clientName: 'Ayanda & Thabo Khumalo', email: 'ayandathabo@gmail.com', phone: '+27 71 567 8901', eventType: 'Traditional Wedding', preferredDate: '2026-10-24', message: 'We are having an umembeso and umabo ceremony over two days. Need full coverage for both.', status: 'unread', receivedAt: '2026-07-08' },
-  { id: 'booking-004', clientName: 'Zanele Sithole', email: 'zanele.sithole@icloud.com', phone: '+27 83 678 9012', eventType: 'Birthday Photography', preferredDate: '2026-08-20', message: 'Planning a 30th birthday picnic shoot at Emmarentia Dam. Bohemian aesthetic, golden hour preferred.', status: 'unread', receivedAt: '2026-07-08' },
-  { id: 'booking-005', clientName: 'Kelebogile Nkosi', email: 'k.nkosi@webmail.co.za', phone: '+27 72 789 0123', eventType: 'Couples Session', preferredDate: '2026-08-02', message: 'Our 2nd anniversary is coming up. Looking for a sunset session at a scenic Joburg location.', status: 'read', receivedAt: '2026-07-07' },
-  { id: 'booking-006', clientName: 'Bongani Zulu', email: 'bongani.zulu@gmail.com', phone: '+27 84 890 1234', eventType: 'Corporate Photography', preferredDate: '2026-07-25', message: 'Need team headshots for 15 people at our Sandton office. Professional grey backdrop preferred.', status: 'read', receivedAt: '2026-07-07' },
-  { id: 'booking-007', clientName: 'Thandi Mthembu', email: 'thandi.mthembu@yahoo.com', phone: '+27 76 901 2345', eventType: 'Family Portraits', preferredDate: '2026-07-19', message: 'Family of 6 including grandparents. Looking for an outdoor session with casual elegant styling.', status: 'read', receivedAt: '2026-07-06' },
-  { id: 'booking-008', clientName: 'Mpho Lekgotla', email: 'mpho.lekgotla@gmail.com', phone: '+27 79 012 3456', eventType: 'Lifestyle Photography', preferredDate: '2026-08-10', message: 'Personal branding shoot for my new coaching business. Need 30–40 versatile lifestyle images.', status: 'read', receivedAt: '2026-07-05' },
-  { id: 'booking-009', clientName: 'Dineo & Lebo Tau', email: 'dineoandlebo@gmail.com', phone: '+27 81 123 4567', eventType: 'Wedding Photography', preferredDate: '2026-12-05', message: 'December garden wedding in Johannesburg. Looking for cinematic documentary style photography.', status: 'read', receivedAt: '2026-07-04' },
-  { id: 'booking-010', clientName: 'Sifiso Buthelezi', email: 'sifiso.buthelezi@protonmail.com', phone: '+27 78 234 5678', eventType: 'Event Coverage', preferredDate: '2026-08-30', message: 'Community awards ceremony for 200 attendees. Need full evening event coverage with quick preview.', status: 'read', receivedAt: '2026-07-03' },
-];
-
 const eventTypeBadgeColor: Record<string, string> = {
   'Wedding Photography': 'bg-primary/15 text-gold border-gold/20',
   'Traditional Wedding': 'bg-amber-500/15 text-amber-400 border-amber-500/20',
@@ -39,6 +25,8 @@ const eventTypeBadgeColor: Record<string, string> = {
   'Corporate Photography': 'bg-slate-500/15 text-slate-400 border-slate-500/20',
   'Family Portraits': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20',
   'Lifestyle Photography': 'bg-teal-500/15 text-teal-400 border-teal-500/20',
+  'Lifestyle Session': 'bg-teal-500/15 text-teal-400 border-teal-500/20',
+  'Creative Shoot': 'bg-indigo-500/15 text-indigo-400 border-indigo-500/20',
   'Event Coverage': 'bg-orange-500/15 text-orange-400 border-orange-500/20',
 };
 
@@ -46,11 +34,36 @@ type SortField = 'clientName' | 'eventType' | 'preferredDate' | 'receivedAt' | '
 type SortDir = 'asc' | 'desc';
 
 export default function BookingRequestsTable() {
-  const [bookings, setBookings] = useState<BookingRequest[]>(initialBookings);
+  const [bookings, setBookings] = useState<BookingRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [sortField, setSortField] = useState<SortField>('receivedAt');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/booking-requests', { cache: 'no-store' });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '/admin-login';
+          return;
+        }
+        const json = await res.json();
+        if (!res.ok || !json.ok) throw new Error(json.error || 'Could not load requests.');
+        if (!cancelled) setBookings(json.bookings);
+      } catch (e) {
+        if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Could not load requests.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -61,16 +74,27 @@ export default function BookingRequestsTable() {
     }
   };
 
-  const markAsRead = (id: string) => {
-    setBookings((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, status: 'read' } : b))
-    );
-    toast.success('Marked as read');
+  const markAsRead = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/booking-requests/${id}`, { method: 'PATCH' });
+      if (!res.ok) throw new Error();
+      setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status: 'read' } : b)));
+      toast.success('Marked as read');
+    } catch {
+      toast.error('Could not update. Please try again.');
+    }
   };
 
-  const deleteBooking = (id: string) => {
-    setBookings((prev) => prev.filter((b) => b.id !== id));
-    toast.success('Booking request deleted');
+  const deleteBooking = async (id: string) => {
+    if (!window.confirm('Delete this booking request? This cannot be undone.')) return;
+    try {
+      const res = await fetch(`/api/admin/booking-requests/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      setBookings((prev) => prev.filter((b) => b.id !== id));
+      toast.success('Booking request deleted');
+    } catch {
+      toast.error('Could not delete. Please try again.');
+    }
   };
 
   const filtered = bookings.filter((b) => {
@@ -184,7 +208,21 @@ export default function BookingRequestsTable() {
             </tr>
           </thead>
           <tbody>
-            {sorted.length === 0 && (
+            {loading && (
+              <tr>
+                <td colSpan={7} className="px-6 py-16 text-center">
+                  <Loader2 size={20} className="animate-spin text-gold inline-block" />
+                </td>
+              </tr>
+            )}
+            {!loading && loadError && (
+              <tr>
+                <td colSpan={7} className="px-6 py-10 text-center text-sm text-red-400">
+                  {loadError}
+                </td>
+              </tr>
+            )}
+            {!loading && !loadError && sorted.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-6 py-16 text-center">
                   <div className="flex flex-col items-center gap-3">
@@ -337,13 +375,15 @@ export default function BookingRequestsTable() {
                             <Mail size={12} />
                             Reply by Email
                           </a>
+                          {booking.phone && (
                           <a
-                            href={`https://wa.me/${booking.phone.replace(/\s+/g, '').replace('+', '')}`}
+                            href={`https://wa.me/${booking.phone.replace(/[^\d]/g, '')}`}
                             className="inline-flex items-center gap-2 px-4 py-2 border border-emerald-500/40 text-emerald-400 text-xs font-600 rounded hover:bg-emerald-500/10 transition-colors"
                           >
                             <Phone size={12} />
                             WhatsApp
                           </a>
+                          )}
                         </div>
                       </div>
                     </td>

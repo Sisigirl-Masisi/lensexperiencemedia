@@ -5,46 +5,15 @@ import AppImage from '@/components/ui/AppImage';
 import PortfolioLightbox from './PortfolioLightbox';
 import { ZoomIn, ImageOff } from 'lucide-react';
 
-const categories = [
-  { id: 'cat-all', label: 'All Work', value: 'all' },
-  { id: 'cat-weddings', label: 'Weddings', value: 'Weddings' },
-  { id: 'cat-traditional', label: 'Traditional', value: 'Traditional' },
-  { id: 'cat-graduations', label: 'Graduations', value: 'Graduations' },
-  { id: 'cat-birthdays', label: 'Birthdays', value: 'Birthdays' },
-  { id: 'cat-couples', label: 'Couples', value: 'Couples' },
-  { id: 'cat-lifestyle', label: 'Lifestyle', value: 'Lifestyle' },
-  { id: 'cat-family', label: 'Family', value: 'Family' },
-  { id: 'cat-corporate', label: 'Corporate', value: 'Corporate' },
-  { id: 'cat-events', label: 'Events', value: 'Events' },
-  { id: 'cat-creative', label: 'Creative', value: 'Creative' },
-];
-
-const IMG = '/assets/images/IMG-20260709-WA0024-1783604456241.jpg';
-
-const portfolioImages = [
-  { id: 'port-001', src: IMG, alt: 'Bride in white gown in golden afternoon light at estate wedding', category: 'Weddings', title: 'Golden Hour Vows', aspectRatio: 'tall' },
-  { id: 'port-002', src: IMG, alt: 'Zulu traditional wedding ceremony with vibrant beadwork and attire', category: 'Traditional', title: 'Umabo Ceremony', aspectRatio: 'wide' },
-  { id: 'port-003', src: IMG, alt: 'Graduate in cap and gown smiling with family in garden', category: 'Graduations', title: 'The Big Day', aspectRatio: 'square' },
-  { id: 'port-004', src: IMG, alt: 'Couple laughing together during outdoor sunset session', category: 'Couples', title: 'Stolen Laughter', aspectRatio: 'tall' },
-  { id: 'port-005', src: IMG, alt: 'Birthday girl in elegant dress surrounded by golden balloons', category: 'Birthdays', title: 'Golden Celebration', aspectRatio: 'square' },
-  { id: 'port-006', src: IMG, alt: 'Family of five in matching outfits in autumn park setting', category: 'Family', title: 'Our Tribe', aspectRatio: 'wide' },
-  { id: 'port-007', src: IMG, alt: 'Corporate team professional headshots in modern office', category: 'Corporate', title: 'Executive Portraits', aspectRatio: 'square' },
-  { id: 'port-008', src: IMG, alt: 'Lifestyle portrait of woman in flowing dress in wheat field', category: 'Lifestyle', title: 'Free Spirit', aspectRatio: 'tall' },
-  { id: 'port-009', src: IMG, alt: 'Wedding reception first dance under fairy light canopy', category: 'Weddings', title: 'First Dance', aspectRatio: 'wide' },
-  { id: 'port-010', src: IMG, alt: 'Creative editorial fashion shoot with bold styling and urban backdrop', category: 'Creative', title: 'Editorial Mood', aspectRatio: 'tall' },
-  { id: 'port-011', src: IMG, alt: 'Traditional umembeso ceremony with family exchanging gifts', category: 'Traditional', title: 'Umembeso Gifts', aspectRatio: 'square' },
-  { id: 'port-012', src: IMG, alt: 'Graduate throwing cap in the air celebrating achievement', category: 'Graduations', title: 'Cap in the Air', aspectRatio: 'square' },
-  { id: 'port-013', src: IMG, alt: 'Corporate event photography at conference with keynote speaker', category: 'Events', title: 'Leadership Summit', aspectRatio: 'wide' },
-  { id: 'port-014', src: IMG, alt: 'Couple holding hands walking along beach at sunset', category: 'Couples', title: 'Shoreline Walk', aspectRatio: 'wide' },
-  { id: 'port-015', src: IMG, alt: 'Family portrait in front of decorated Christmas tree at home', category: 'Family', title: 'Holiday Warmth', aspectRatio: 'square' },
-  { id: 'port-016', src: IMG, alt: 'Bridal party in matching robes laughing during morning preparation', category: 'Weddings', title: 'Getting Ready', aspectRatio: 'tall' },
-  { id: 'port-017', src: IMG, alt: 'Lifestyle fitness session in modern gym with natural light', category: 'Lifestyle', title: 'Strength & Grace', aspectRatio: 'square' },
-  { id: 'port-018', src: IMG, alt: 'Birthday party event photography with colorful decorations', category: 'Birthdays', title: 'Party Vibes', aspectRatio: 'wide' },
-  { id: 'port-019', src: IMG, alt: 'Creative conceptual shoot with dramatic lighting and smoke effects', category: 'Creative', title: 'Dramatic Vision', aspectRatio: 'square' },
-  { id: 'port-020', src: IMG, alt: 'Corporate product photography on minimalist white background', category: 'Corporate', title: 'Brand Identity', aspectRatio: 'square' },
-  { id: 'port-021', src: IMG, alt: 'Traditional Xhosa initiation celebration with family gathering', category: 'Traditional', title: 'Coming of Age', aspectRatio: 'tall' },
-  { id: 'port-022', src: IMG, alt: 'Wedding couple kissing under archway of white roses', category: 'Weddings', title: 'Eternal Promise', aspectRatio: 'square' },
-];
+type GalleryImage = {
+  id: string;
+  src: string;
+  alt: string;
+  category: string;
+  title: string;
+  aspectRatio: string;
+};
+type GalleryCategory = { id: string; label: string; value: string };
 
 const aspectClasses: Record<string, string> = {
   tall: 'aspect-[3/4]',
@@ -52,7 +21,15 @@ const aspectClasses: Record<string, string> = {
   square: 'aspect-square',
 };
 
-export default function PortfolioGallery() {
+export default function PortfolioGallery({
+  images,
+  categories: dbCategories,
+}: {
+  images: GalleryImage[];
+  categories: GalleryCategory[];
+}) {
+  const portfolioImages = images;
+  const categories = [{ id: 'cat-all', label: 'All Work', value: 'all' }, ...dbCategories];
   const [activeCategory, setActiveCategory] = useState('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -130,7 +107,7 @@ export default function PortfolioGallery() {
               <ImageOff size={24} className="text-muted-foreground" />
             </div>
             <h3 className="text-base font-600 text-foreground mb-2">
-              No {activeCategory} photos yet
+              {activeCategory === 'all' ? 'No photos yet' : `No ${activeCategory} photos yet`}
             </h3>
             <p className="text-sm text-muted-foreground max-w-xs">
               This gallery category is being curated. Check back soon or explore another category.

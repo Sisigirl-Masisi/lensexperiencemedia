@@ -5,7 +5,18 @@ import AdminMetricsGrid from './components/AdminMetricsGrid';
 import BookingRequestsTable from './components/BookingRequestsTable';
 import AdminChartsRow from './components/AdminChartsRow';
 
+// Always render fresh, so the date below is never stale.
+export const dynamic = 'force-dynamic';
+
 export default function AdminDashboardPage() {
+  const today = new Date().toLocaleDateString('en-ZA', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Africa/Johannesburg',
+  });
+
   return (
     <div className="flex h-screen bg-background overflow-hidden">
       <AdminSidebar />
@@ -16,9 +27,7 @@ export default function AdminDashboardPage() {
             {/* Page Header */}
             <div>
               <h1 className="text-2xl font-700 text-foreground">Dashboard Overview</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Wednesday, 9 July 2026 — Last updated 2 minutes ago
-              </p>
+              <p className="text-sm text-muted-foreground mt-1">{today}</p>
             </div>
 
             {/* KPI Cards */}

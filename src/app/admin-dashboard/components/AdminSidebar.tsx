@@ -15,11 +15,12 @@ import {
   Info,
   Heart,
   Phone,
-  Settings,
+  LogOut,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
 } from 'lucide-react';
+import { useOverview } from '../useOverview';
 
 const navGroups = [
   {
@@ -53,7 +54,12 @@ const navGroups = [
   },
 ];
 
+// Pages that exist so far. Add a link here as each new admin page is built;
+// the rest show as "Soon" instead of leading to a 404.
+const LIVE_PAGES = ['/admin-dashboard', '/admin-dashboard/portfolio', '/admin-dashboard/bookings'];
+
 export default function AdminSidebar() {
+  const { data } = useOverview();
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
 
@@ -90,33 +96,57 @@ export default function AdminSidebar() {
             <ul className="space-y-0.5">
               {group?.items?.map((item) => {
                 const isActive = pathname === item?.href;
+                const live = LIVE_PAGES.includes(item.href);
+                const badge =
+                  item.id === 'nav-bookings' ? (data && data.bookingsUnread > 0 ? data.bookingsUnread : null) : null;
+                const layout = `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-500 relative ${
+                  collapsed ? 'justify-center' : ''
+                }`;
                 return (
                   <li key={item?.id}>
-                    <Link
-                      href={item?.href}
-                      className={`sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-500 transition-all duration-200 relative group ${
-                        isActive
-                          ? 'sidebar-item-active' :'text-muted-foreground'
-                      } ${collapsed ? 'justify-center' : ''}`}
-                      title={collapsed ? item?.label : undefined}
-                    >
-                      <item.icon size={17} className="shrink-0" />
-                      {!collapsed && (
-                        <>
-                          <span className="truncate">{item?.label}</span>
-                          {item?.badge && (
-                            <span className="ml-auto flex items-center justify-center w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 text-xs font-700">
-                              {item?.badge}
-                            </span>
-                          )}
-                        </>
-                      )}
-                      {collapsed && item?.badge && (
-                        <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-amber-500 text-primary-foreground text-xs flex items-center justify-center font-700" style={{ fontSize: '9px' }}>
-                          {item?.badge}
-                        </span>
-                      )}
-                    </Link>
+                    {live ? (
+                      <Link
+                        href={item.href}
+                        className={`sidebar-item transition-all duration-200 group ${layout} ${
+                          isActive ? 'sidebar-item-active' : 'text-muted-foreground'
+                        }`}
+                        title={collapsed ? item?.label : undefined}
+                      >
+                        <item.icon size={17} className="shrink-0" />
+                        {!collapsed && (
+                          <>
+                            <span className="truncate">{item?.label}</span>
+                            {badge && (
+                              <span className="ml-auto flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-700">
+                                {badge}
+                              </span>
+                            )}
+                          </>
+                        )}
+                        {collapsed && badge && (
+                          <span
+                            className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-amber-500 text-primary-foreground flex items-center justify-center font-700"
+                            style={{ fontSize: '9px' }}
+                          >
+                            {badge}
+                          </span>
+                        )}
+                      </Link>
+                    ) : (
+                      <div
+                        className={`${layout} text-muted-foreground/40 cursor-not-allowed`}
+                        title={`${item.label} - coming soon`}
+                        aria-disabled="true"
+                      >
+                        <item.icon size={17} className="shrink-0" />
+                        {!collapsed && (
+                          <>
+                            <span className="truncate">{item?.label}</span>
+                            <span className="ml-auto text-[10px] uppercase tracking-wide">Soon</span>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -134,14 +164,15 @@ export default function AdminSidebar() {
           <ExternalLink size={15} className="shrink-0" />
           {!collapsed && <span>View Public Site</span>}
         </Link>
-        <Link
-          href="/admin-dashboard/settings"
+        {/* Plain <a>, not <Link>: a prefetch must never trigger the sign-out */}
+        <a
+          href="/admin-logout"
           className={`sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-500 text-muted-foreground ${collapsed ? 'justify-center' : ''}`}
-          title={collapsed ? 'Settings' : undefined}
+          title={collapsed ? 'Sign out' : undefined}
         >
-          <Settings size={15} className="shrink-0" />
-          {!collapsed && <span>Settings</span>}
-        </Link>
+          <LogOut size={15} className="shrink-0" />
+          {!collapsed && <span>Sign out</span>}
+        </a>
       </div>
       {/* Collapse Toggle */}
       <button

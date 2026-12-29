@@ -1,58 +1,36 @@
 'use client';
 
 import React from 'react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
-const data = [
-  { month: 'Jan', bookings: 8 },
-  { month: 'Feb', bookings: 14 },
-  { month: 'Mar', bookings: 11 },
-  { month: 'Apr', bookings: 19 },
-  { month: 'May', bookings: 22 },
-  { month: 'Jun', bookings: 17 },
-  { month: 'Jul', bookings: 9 },
-];
+type Point = { month: string; full: string; bookings: number };
 
 type TooltipProps = {
   active?: boolean;
-  payload?: Array<{ value: number }>;
-  label?: string;
+  payload?: Array<{ value: number; payload: Point }>;
 };
 
-function CustomTooltip({ active, payload, label }: TooltipProps) {
+function CustomTooltip({ active, payload }: TooltipProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-card border border-border rounded-lg px-3 py-2 shadow-card">
-      <p className="text-xs font-600 text-muted-foreground mb-1">{label} 2026</p>
+      <p className="text-xs font-600 text-muted-foreground mb-1">{payload[0].payload.full}</p>
       <p className="text-sm font-700 text-foreground">
-        {payload[0].value}{' '}
-        <span className="text-xs font-500 text-muted-foreground">requests</span>
+        {payload[0].value} <span className="text-xs font-500 text-muted-foreground">requests</span>
       </p>
     </div>
   );
 }
 
-export default function BookingsBarChart() {
+export default function BookingsBarChart({ data }: { data: Point[] }) {
+  const max = Math.max(...data.map((d) => d.bookings));
   return (
     <ResponsiveContainer width="100%" height={200}>
       <BarChart data={data} barSize={28}>
         <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-        <XAxis
-          dataKey="month"
-          tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
-          axisLine={false}
-          tickLine={false}
-        />
+        <XAxis dataKey="month" tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} axisLine={false} tickLine={false} />
         <YAxis
+          allowDecimals={false}
           tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
           axisLine={false}
           tickLine={false}
@@ -61,10 +39,7 @@ export default function BookingsBarChart() {
         <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(201,168,76,0.06)' }} />
         <Bar dataKey="bookings" radius={[4, 4, 0, 0]}>
           {data.map((entry, index) => (
-            <Cell
-              key={`bar-cell-${index}`}
-              fill={entry.bookings === Math.max(...data.map((d) => d.bookings)) ? 'var(--primary)' : 'var(--muted)'}
-            />
+            <Cell key={`bar-cell-${index}`} fill={max > 0 && entry.bookings === max ? 'var(--primary)' : 'var(--muted)'} />
           ))}
         </Bar>
       </BarChart>
