@@ -8,7 +8,7 @@ import { ArrowRight, ZoomIn } from 'lucide-react';
 const featuredImages = [
   {
     id: 'feat-001',
-    src: '/assets/images/Wedding/_D6A0837.jpg',
+    src: '/assets/images/d6a0837.JPG',
     alt: 'Bride in white gown standing in golden afternoon light at a South African estate',
     category: 'Weddings',
     title: 'Golden Hour Ceremony',
@@ -16,7 +16,7 @@ const featuredImages = [
   },
   {
     id: 'feat-002',
-    src: '/assets/images/Graduation/0N0A2007.jpg',
+    src: '/assets/images/0n0a2007.jpg',
     alt: 'Graduate in cap and gown smiling with family in lush garden setting',
     category: 'Graduations',
     title: 'Celebration of Achievement',
@@ -24,7 +24,7 @@ const featuredImages = [
   },
   {
     id: 'feat-003',
-    src: '/assets/images/Birthday celebrations/_ENS2210.jpg',
+    src: '/assets/images/ens2210.jpg',
     alt: 'Couple sharing intimate moment during outdoor lifestyle portrait session',
     category: 'Birthday',
     title: 'Celebration of Another Year',
@@ -32,7 +32,7 @@ const featuredImages = [
   },
   {
     id: 'feat-004',
-    src: '/assets/images/MATERNITY/_D6A1214.jpg',
+    src: '/assets/images/d6a1214.jpg',
     alt: 'Expectant mother in a flowing gown cradling her baby bump during a maternity photoshoot',
     category: 'Maternity',
     title: 'Bump & Bloom',
@@ -40,7 +40,7 @@ const featuredImages = [
   },
   {
     id: 'feat-005',
-    src: '/assets/images/Lifestyles/_ENS4086.jpg',
+    src: '/assets/images/ens4086.jpg',
     alt: 'Man sitting outdoors reading a newspaper in relaxed natural light during a lifestyle photoshoot',
     category: 'Lifestyle',
     title: 'Quiet Moments',
@@ -48,7 +48,7 @@ const featuredImages = [
   },
   {
     id: 'feat-006',
-    src: '/assets/images/STUDIO SESSIONS/_ENS9988.jpg',
+    src: '/assets/images/ens9988.jpg',
     alt: 'Creative fashion shoot with bold editorial styling against urban backdrop',
     category: 'Creative',
     title: 'Editorial Vibes',
