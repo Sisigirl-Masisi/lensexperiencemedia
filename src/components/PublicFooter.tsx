@@ -130,7 +130,7 @@ export default function PublicFooter() {
               </li>
               <li className="flex items-start gap-3">
                 <Mail size={15} className="text-gold mt-0.5 shrink-0" />
-                <span className="text-sm text-muted-foreground">lens.exp18@gmail.com</span>
+                <span className="text-sm text-muted-foreground">info@lensexperiencemedia.co.za</span>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin size={15} className="text-gold mt-0.5 shrink-0" />
